@@ -5,6 +5,7 @@ import { isTerminalExecutionError } from '../services/geminiService';
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import { analyzeLimiter } from '../config/limiter';
+import { dailyRunQuota } from '../config/dailyRunQuota';
 import {
   segmentPathologyWithGemini,
   pathologyVerifyCache,
@@ -33,7 +34,7 @@ const router = Router();
 
 // ─── POST /api/segment-pathology ──────────────────────────────
 // Gemini 2D Spatial Polygon Grounding for 8 anatomical & pathological structures
-router.post('/api/segment-pathology', requireUsableApiKeyMode, validatePathologySegment, requireValidityReceipt, analyzeLimiter, async (req: Request, res: Response) => {
+router.post('/api/segment-pathology', requireUsableApiKeyMode, validatePathologySegment, requireValidityReceipt, analyzeLimiter, dailyRunQuota.middleware, async (req: Request, res: Response) => {
   const prepStart = Date.now();
   const controller = new AbortController();
   const deadlineTimer = setTimeout(() => {
@@ -167,6 +168,7 @@ router.post('/api/segment-pathology', requireUsableApiKeyMode, validatePathology
       });
 
       pathologyVerifyCache.set(cacheKey, segResult.result);
+      res.locals.dailyRunSucceeded = true;
       res.write(`data: ${JSON.stringify({
         success: true,
         result: {

@@ -14,6 +14,7 @@ import adminRoutes from './src/server/routes/adminRoutes';
 import bugRoutes from './src/server/routes/bugRoutes';
 import pathologyRoutes from './src/server/routes/pathologyRoutes';
 import validityRoutes from './src/server/routes/validityRoutes';
+import { dailyRunLimit, warnIfQuotaSharesProxyAddress } from './src/server/config/dailyRunQuota';
 import { startPathologySnapshot } from './src/server/services/firestorePathologyService';
 import { initializeModelManager } from './src/server/services/modelManager';
 
@@ -42,6 +43,11 @@ export function createApp(): express.Express {
       ? trustProxyHops
       : false;
   app.set('trust proxy', trustProxy);
+  // Same production test as startServer (a built .cjs bundle runs in production mode), plus staging.
+  const isProductionRuntime = process.env.NODE_ENV === 'production'
+    || process.env.DEPLOYMENT_ENV === 'staging'
+    || (typeof __filename === 'string' && __filename.endsWith('.cjs'));
+  warnIfQuotaSharesProxyAddress(app, { limit: dailyRunLimit, isProduction: isProductionRuntime });
 
   // Enable gzip/brotli compression for fast payload delivery (bypassing SSE streams)
   app.use(

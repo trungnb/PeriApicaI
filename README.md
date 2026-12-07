@@ -16,6 +16,7 @@ PeriApicaI supports two independent workflows: **Technical Quality Assessment** 
 - **Single/dual-model inference:** records model provenance and can synthesize a consensus result in dual mode.
 - **Human review & audit:** stores review states, assessment lineage, and admin audit/export records.
 - **Bilingual responsive UI:** Vietnamese/English, desktop/tablet/mobile, light/dark themes.
+- **Daily run limit:** with the shared server key, each client network address gets 5 successful analysis runs per day, shared across the technical and pathology workflows, reset at midnight Vietnam time (`DAILY_RUN_LIMIT`); failed and cached runs do not count, and runs with your own Gemini key are not limited. Behind a proxy (such as Cloud Run) set `TRUST_PROXY` to the number of proxy hops; otherwise all users share one count, and the server logs a warning at startup when it runs in production mode. The limit is best-effort: users behind one network address share a count, counts are kept in memory per server instance and reset on restart, a run the client abandons mid-way is given back even if it already used the server key, and the image check (`/api/validate-image`) is not counted.
 
 ## Development story
 

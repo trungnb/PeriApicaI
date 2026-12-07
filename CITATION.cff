@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you refer to this work, please cite it using these metadata."
+type: software
+title: "PeriApicaI: experimental AI-assisted periapical radiograph review prototype"
+abstract: "Experimental educational prototype for technical-quality assessment and candidate pathology overlays on periapical radiographs using multimodal Gemini models, with provenance tracking and human-review states. Not clinically validated and not a medical device."
+authors:
+  - family-names: Nguyen
+    given-names: Bao Trung
+    orcid: "https://orcid.org/0009-0007-7341-8925"
+repository-code: "https://github.com/trungnb/PeriApicaI"
+url: "https://trungnb.github.io/"
+keywords: [dental radiology, periapical radiograph, multimodal LLM, Gemini, prototype]
+version: "2.9.1"

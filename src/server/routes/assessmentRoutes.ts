@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
 import { analyzeLimiter, generalActionLimiter, validateKeyLimiter } from '../config/limiter';
+import { dailyRunQuota } from '../config/dailyRunQuota';
 import { serverLog, verifySignedImageUrl } from '../config/env';
 import { resolveUploadFilePath } from '../config/storagePaths';
 import { getStorageAdapter } from '../services/storageAdapter';
@@ -60,7 +61,7 @@ router.post('/api/available-models', generalActionLimiter, async (req: Request, 
 });
 
 // Primary Endpoint: Radiograph Analysis via Gemini Vision API
-router.post('/api/analyze-radiograph', requireUsableApiKeyMode, validateRadiographAnalysis, requireValidityReceipt, analyzeLimiter, async (req: Request, res: Response) => {
+router.post('/api/analyze-radiograph', requireUsableApiKeyMode, validateRadiographAnalysis, requireValidityReceipt, analyzeLimiter, dailyRunQuota.middleware, async (req: Request, res: Response) => {
   const prepStart = Date.now();
   const controller = new AbortController();
   const deadlineTimer = setTimeout(() => {
@@ -374,6 +375,7 @@ router.post('/api/analyze-radiograph', requireUsableApiKeyMode, validateRadiogra
       });
 
       analysisCache.set(cacheKey, finalResultWithLineage);
+      res.locals.dailyRunSucceeded = true;
       res.write(`data: ${JSON.stringify({ text: JSON.stringify(finalResultWithAudit), telemetry: { preparationTimeMs, apiDurationMs } })}\n\n`);
       res.write('data: [DONE]\n\n');
       return res.end();
@@ -448,6 +450,7 @@ router.post('/api/analyze-radiograph', requireUsableApiKeyMode, validateRadiogra
       });
 
       analysisCache.set(cacheKey, mappedResultWithLineage);
+      res.locals.dailyRunSucceeded = true;
       res.write(`data: ${JSON.stringify({ text: JSON.stringify(mappedResultWithAudit), telemetry: { preparationTimeMs, apiDurationMs } })}\n\n`);
       res.write('data: [DONE]\n\n');
       return res.end();
